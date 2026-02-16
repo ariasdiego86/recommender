@@ -1,0 +1,59 @@
+services:
+  db-recommender-SpringBoot:
+    image: postgres:16-alpine
+    container_name: db_recommenderMoviesSpringBoot
+    restart: no
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: db_recommenderMoviesSpringBoot
+    ports:
+      - "5432:5432"
+    volumes:
+      # CAMBIO AQUÍ: Usamos un nombre lógico en lugar de una ruta "./pgdata"
+      - pg_db_data:/var/lib/postgresql/data
+
+# SECCIÓN NUEVA: Aquí registramos el volumen para que Docker lo administre
+volumes:
+  pg_db_data:
+
+  # --- EXPLICACIÓN DE LA OPCIÓN 2 ---
+  # Aquí NO ponemos "./", ponemos solo un nombre lógico (ej. db_data, en este caso pg_db_data).
+  # Docker automáticamente le agregará el nombre de la carpeta de tu proyecto como prefijo.
+  # Ejemplo: Si tu carpeta se llama "tienda", el volumen se llamará "tienda_pg_db_data".
+
+
+  # RESULTADO:
+  # 1. No verás ninguna carpeta nueva en tus archivos.
+  # 2. Los datos viven en una ruta interna de Docker (dificil de acceder manualmente).
+  # 3. Es seguro porque el prefijo del proyecto evita que se mezcle con otros.
+
+
+#services:
+#  db-recommender-SpringBoot:  #1. Nombre único del servicio
+#    image: postgres:16-alpine
+#    container_name: db_recommenderSpringBoot
+#    restart: unless-stopped
+#    environment:
+#      POSTGRES_USER: admin
+#      POSTGRES_PASSWORD: password
+#      POSTGRES_DB: db_recommenderSpringBoot
+#    ports:
+#      - "5432:5432"           #3. Puerto del contendor.
+#    volumes:
+#      - ./pgdata:/var/lib/postgresql/data     #4. Aislamiento.
+
+
+
+      # --- EXPLICACIÓN DE LA OPCIÓN 1 ---
+      # El punto "./" significa: "En esta misma carpeta del proyecto".
+      # "pgdata" es el nombre que le daremos a la carpeta física.
+      # Lo que está a la derecha de los dos puntos (:) NO SE TOCA (es interno del contenedor).
+
+
+      # RESULTADO:
+      # 1. Docker creará una carpeta real llamada "pgdata" al lado de este archivo yaml.
+      # 2. Si borras esa carpeta "pgdata" manualmente, pierdes la DB.
+      # 3. Esta carpeta es ÚNICA para este proyecto porque está DENTRO de él.
+
+      # .gitignore: pgdata/

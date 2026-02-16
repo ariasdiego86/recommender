@@ -1,0 +1,69 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.8'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.project'
+version = '1.0.0'//Modificar la versión según sea necesario y para production, es común usar un formato como 1.0.0 o 1.0.0-SNAPSHOT
+description = 'Project for Spring Boot'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// 1. El BOM (Director de orquesta): Asegura que uses la versión 1.11.0 en all
+	implementation platform('dev.langchain4j:langchain4j-bom:1.11.0')
+
+	// 2. La integración con OpenAI (¡Nota que dice spring-boot-starter!)
+	implementation 'dev.langchain4j:langchain4j-open-ai-spring-boot-starter'
+
+	// 3. El núcleo de Spring Boot (necesario para las herramientas automáticas)
+	implementation 'dev.langchain4j:langchain4j-spring-boot-starter'
+
+
+	//Spring Data JPA
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	//Docker compose support
+	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+	//PostgreSQL driver
+	runtimeOnly 'org.postgresql:postgresql'
+
+	//Validation
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+
+	// Lombok para reducir el código boilerplate
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// Binding (El puente entre ambos)
+	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+
+	// MapStruct para mapeo de objetos
+	implementation 'org.mapstruct:mapstruct:1.6.3'
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+	//documentación de OpenAPI, springdoc-openapi web: springdoc.org getting started
+	// la dirección de la documentación será http://localhost:8090/recommender/dev/api/swagger-ui/index.html
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.15'
+
+	// Opcional: Si usas Lombok en tus tests
+	//testImplementation 'org.projectlombok:lombok'
+	//testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
